@@ -1,6 +1,6 @@
 name: Build Fish Pocket 1.2.6 iOS 27 beta fix
 
-# Intel macOS 26 runner with Xcode 26.6: available immediately when xcode-27 arm64 had no capacity.
+# xcode-27 arm64 runner was unavailable earlier; it is available again (upstream iOS build succeeded).
 on:
   push:
     branches: [main]
@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-26-intel
+    runs-on: xcode-27
     timeout-minutes: 110
     steps:
       - name: Checkout Fish Pocket 1.2.6 source
