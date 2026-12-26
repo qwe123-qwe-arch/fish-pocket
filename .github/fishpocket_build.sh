@@ -30,7 +30,7 @@ xcodebuild -project DshIOS.xcodeproj -scheme DshIOS -configuration Release \
   MARKETING_VERSION=1.2.6 CURRENT_PROJECT_VERSION=142 \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
   SWIFT_COMPILATION_MODE=singlefile SWIFT_ENABLE_BATCH_MODE=NO DEBUG_INFORMATION_FORMAT=dwarf \
-  OTHER_SWIFT_FLAGS='$(inherited) -Xfrontend -solver-expression-time-threshold=600' \
+  OTHER_SWIFT_FLAGS='$(inherited) -Xfrontend -solver-expression-time-threshold=120000' \
   build 2>&1 | tee build/build.log
 
 exec >> build/build.log 2>&1
