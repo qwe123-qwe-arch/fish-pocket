@@ -28,6 +28,8 @@ jobs:
         run: |
           curl -fsSL --retry 5 --retry-delay 3 "https://raw.githubusercontent.com/qwe123-qwe-arch/fish-pocket/main/.github/fishpocket_build.sh" -o /tmp/fishpocket_build.sh
           curl -fsSL --retry 5 --retry-delay 3 "https://raw.githubusercontent.com/qwe123-qwe-arch/fish-pocket/main/.github/patch_ios27.py" -o /tmp/patch_ios27.py
+          mkdir -p .github
+          cp /tmp/patch_ios27.py .github/patch_ios27.py
 
       - name: Build unsigned iOS 27 beta-fixed IPA
         run: |
