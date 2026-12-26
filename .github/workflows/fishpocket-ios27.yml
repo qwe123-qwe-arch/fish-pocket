@@ -1,6 +1,5 @@
 name: Build Fish Pocket 1.2.6 iOS 27 beta fix
 
-# xcode-27 arm64 runner was unavailable earlier; it is available again (upstream iOS build succeeded).
 on:
   push:
     branches: [main]
@@ -26,10 +25,11 @@ jobs:
 
       - name: Checkout build scripts
         run: |
-          curl -fsSL --retry 5 --retry-delay 3 "https://raw.githubusercontent.com/qwe123-qwe-arch/fish-pocket/main/.github/fishpocket_build.sh" -o /tmp/fishpocket_build.sh
-          curl -fsSL --retry 5 --retry-delay 3 "https://raw.githubusercontent.com/qwe123-qwe-arch/fish-pocket/main/.github/patch_ios27.py" -o /tmp/patch_ios27.py
+          curl -fsSL --retry 5 --retry-delay 3 "https://raw.githubusercontent.com/qwe123-qwe-arch/fish-pocket/4d3cace82d64599131962f3726b6e12337d360dd/.github/fishpocket_build.sh" -o /tmp/fishpocket_build.sh
+          curl -fsSL --retry 5 --retry-delay 3 "https://raw.githubusercontent.com/qwe123-qwe-arch/fish-pocket/4d3cace82d64599131962f3726b6e12337d360dd/.github/patch_ios27.py" -o /tmp/patch_ios27.py
           mkdir -p .github
           cp /tmp/patch_ios27.py .github/patch_ios27.py
+          cp /tmp/fishpocket_build.sh .github/fishpocket_build.sh
 
       - name: Build unsigned iOS 27 beta-fixed IPA
         run: |
@@ -48,7 +48,7 @@ jobs:
                   msg = l[:1200].replace('%', '%25').replace('\r', '').replace('\n', '%0A')
                   print('::error::' + msg)
               print('Build log lines:', len(lines), 'error lines:', len(bad))
-              for l in lines[-5:]:
+              for l in lines[-12:]:
                   print('TAIL:', l[:500])
           else:
               print('::error::app/build/build.log was not created')
