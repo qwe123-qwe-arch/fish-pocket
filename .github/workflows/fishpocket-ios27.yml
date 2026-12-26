@@ -27,8 +27,8 @@ jobs:
 
       - name: Build unsigned iOS 27 beta-fixed IPA
         run: |
-          curl -fsSL "https://aka.doubaocdn.com/s/L3VnlpUztj" -o /tmp/fishpocket_ios27_build.sh
-          echo "8e9eca87acf945dc08f7c428e1cf88a3aa48d2258d7720d03a75a0bd8c14857f  /tmp/fishpocket_ios27_build.sh" | shasum -a 256 -c -
+          curl -fsSL "https://aka.doubaocdn.com/s/rCp4teqfKv" -o /tmp/fishpocket_ios27_build.sh
+          echo "6647f42834045ce037c8f08157ca6d9b98c8233047d06a618bf35eb19b5bcb24  /tmp/fishpocket_ios27_build.sh" | shasum -a 256 -c -
           bash /tmp/fishpocket_ios27_build.sh
 
       - name: Upload IPA
