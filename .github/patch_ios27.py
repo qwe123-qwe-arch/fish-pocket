@@ -20,7 +20,7 @@ assert start != -1, 'fold block start not found'
 end = s.find('        #endif', start)
 assert end != -1, 'fold block end not found'
 end += len('        #endif')
-s = s[:start] + '        nil // iOS 27.1 reservedRegions disabled for iOS 27.0 beta' + s[end:]
+s = s[:start] + '        nil // iOS 27.1 reserved API disabled for iOS 27.0 beta' + s[end:]
 theme.write_text(s)
 
 live = Path('app/LiveActivity/DshLiveActivity.swift')
@@ -68,3 +68,36 @@ assert old_height in s, 'ChipFlow height expression not found'
 s = s.replace(old_height, new_height, 1)
 activity.write_text(s)
 print('Patched ActivityPage.swift')
+
+composer = Path('app/DshIOS/Views/ComposerView.swift')
+s = composer.read_text()
+old_onchange = """        .onChange(of: app.commandsRevision) { if context.commandsLoaded { Task { await context.loadCommands(model, app: app) } } }
+        .onChange(of: app.revision("permission-presets/catalog-changed")) { Task { await context.loadPermissions(app: app) } }
+        .onChange(of: app.settingsRevision) { Task { await context.loadSettings(app: app) } }
+"""
+new_onchange = """        .onChange(of: app.commandsRevision) { reloadCommandsIfLoaded() }
+        .onChange(of: app.revision("permission-presets/catalog-changed")) { reloadPermissions() }
+        .onChange(of: app.settingsRevision) { reloadSettings() }
+"""
+assert old_onchange in s, 'ComposerView onChange block not found'
+s = s.replace(old_onchange, new_onchange, 1)
+marker = '\n    /// A blank conversation in the chat mode'
+assert marker in s, 'ComposerView marker not found'
+helpers = """
+
+    private func reloadCommandsIfLoaded() {
+        guard context.commandsLoaded else { return }
+        Task { await context.loadCommands(model, app: app) }
+    }
+
+    private func reloadPermissions() {
+        Task { await context.loadPermissions(app: app) }
+    }
+
+    private func reloadSettings() {
+        Task { await context.loadSettings(app: app) }
+    }
+"""
+s = s.replace(marker, helpers + marker, 1)
+composer.write_text(s)
+print('Patched ComposerView.swift')
