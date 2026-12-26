@@ -35,6 +35,25 @@ jobs:
         run: |
           bash /tmp/fishpocket_build.sh
 
+      - name: Report build errors
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import os, re
+          p = 'app/build/build.log'
+          if os.path.exists(p):
+              lines = open(p, errors='replace').read().splitlines()
+              bad = [l for l in lines if re.search(r'error:|fatal error:|BUILD FAILED|unable to type-check|failed with a nonzero exit code', l, re.I)]
+              for l in bad[:8]:
+                  msg = l[:1200].replace('%', '%25').replace('\r', '').replace('\n', '%0A')
+                  print('::error::' + msg)
+              print('Build log lines:', len(lines), 'error lines:', len(bad))
+              for l in lines[-5:]:
+                  print('TAIL:', l[:500])
+          else:
+              print('::error::app/build/build.log was not created')
+          PY
+
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
