@@ -24,11 +24,14 @@ jobs:
           ref: b3e2bba218f1d81dc0052b025d3449bf796aee93
           fetch-depth: 1
 
+      - name: Checkout build scripts
+        run: |
+          curl -fsSL --retry 5 --retry-delay 3 "https://raw.githubusercontent.com/qwe123-qwe-arch/fish-pocket/main/.github/fishpocket_build.sh" -o /tmp/fishpocket_build.sh
+          curl -fsSL --retry 5 --retry-delay 3 "https://raw.githubusercontent.com/qwe123-qwe-arch/fish-pocket/main/.github/patch_ios27.py" -o /tmp/patch_ios27.py
+
       - name: Build unsigned iOS 27 beta-fixed IPA
         run: |
-          curl -fsSL "https://aka.doubaocdn.com/s/sFbaV6TULf" -o /tmp/fishpocket_ios27_build.sh
-          echo "03cb1d96d63def14ab5dfb2caab217454526e0b2781229fca14b4688657a7e4c  /tmp/fishpocket_ios27_build.sh" | shasum -a 256 -c -
-          bash /tmp/fishpocket_ios27_build.sh
+          bash /tmp/fishpocket_build.sh
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
