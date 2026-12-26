@@ -101,3 +101,34 @@ helpers = """
 s = s.replace(marker, helpers + marker, 1)
 composer.write_text(s)
 print('Patched ComposerView.swift')
+
+
+# Simplify the fileImporter result closure for slower Intel Swift type-checking.
+old_import = """        .fileImporter(isPresented: $showFiles, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
+            guard case .success(let urls) = result else { return }
+            let folders = urls.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
+            if !folders.isEmpty { app.showToast(String(localized: "只有桌面端支持添加文件夹，请添加单个文件")) }
+            composer.addFiles(urls.filter { !folders.contains($0) }, origin: .file)
+        }
+"""
+new_import = """        .fileImporter(isPresented: $showFiles, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
+            handleFileImport(result)
+        }
+"""
+assert old_import in s, 'ComposerView fileImporter block not found'
+s = s.replace(old_import, new_import, 1)
+marker = '\n    /// A blank conversation in the chat mode'
+assert marker in s, 'ComposerView marker not found after v3 patch'
+extra = """
+
+    private func handleFileImport(_ result: Result<[URL], Error>) {
+        guard case .success(let urls) = result else { return }
+        let folders = urls.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
+        if !folders.isEmpty { app.showToast(String(localized: "只有桌面端支持添加文件夹，请添加单个文件")) }
+        let files = urls.filter { !folders.contains($0) }
+        composer.addFiles(files, origin: .file)
+    }
+"""
+s = s.replace(marker, extra + marker, 1)
+composer.write_text(s)
+print('Patched ComposerView fileImporter')
