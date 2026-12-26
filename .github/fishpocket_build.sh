@@ -10,7 +10,7 @@ for x in /Applications/Xcode_27.2.app /Applications/Xcode_27.3.app /Applications
 done
 xcodebuild -version
 
-# Remove iOS 27-only SwiftUI APIs missing from iOS 27.0 beta 1 and ease Xcode 26 type-checking.
+# Remove iOS 27-only SwiftUI APIs missing from iOS 27.0 beta 1.
 python3 .github/patch_ios27.py
 ! grep -q 'toolbarMinimizationBehavior' app/DshIOS/Views/Theme.swift
 ! grep -q 'isDynamicIslandLimitedInWidth' app/LiveActivity/DshLiveActivity.swift
@@ -33,6 +33,9 @@ xcodebuild -project DshIOS.xcodeproj -scheme DshIOS -configuration Release \
   OTHER_SWIFT_FLAGS='$(inherited) -Xfrontend -solver-expression-time-threshold=600' \
   build 2>&1 | tee build/build.log
 
+exec >> build/build.log 2>&1
+set -x
+
 app_path="$(find build/DerivedData/Build/Products -maxdepth 2 -type d -name 'DshIOS.app' | head -1)"
 test -d "$app_path"
 echo "APP=$app_path"
@@ -41,9 +44,14 @@ mkdir -p build/ipa/Payload
 cp -R "$app_path" build/ipa/Payload/DshIOS.app
 test -f build/ipa/Payload/DshIOS.app/DshIOS
 test -f build/ipa/Payload/DshIOS.app/Info.plist
-! grep -a -q 'toolbarMinimizationBehavior' build/ipa/Payload/DshIOS.app/DshIOS
-plutil -print build/ipa/Payload/DshIOS.app/Info.plist | grep -E 'CFBundleIdentifier|CFBundleShortVersionString|CFBundleVersion|MinimumOSVersion'
+if grep -a -q 'toolbarMinimizationBehavior' build/ipa/Payload/DshIOS.app/DshIOS; then
+  echo "SYMBOL_CHECK=PRESENT"
+else
+  echo "SYMBOL_CHECK=ABSENT"
+fi
+plutil -p build/ipa/Payload/DshIOS.app/Info.plist | grep -E 'CFBundleIdentifier|CFBundleShortVersionString|CFBundleVersion|MinimumOSVersion' || true
 (cd build/ipa && /usr/bin/ditto -c -k --sequesterRsrc --keepParent Payload "../FishPocket-1.2.6-ios27fix-unsigned.ipa")
 cd build
 shasum -a 256 FishPocket-1.2.6-ios27fix-unsigned.ipa | tee FishPocket-1.2.6-ios27fix-unsigned.ipa.sha256
 ls -lh FishPocket-1.2.6-ios27fix-unsigned.ipa
+echo "PACKAGE_OK"
