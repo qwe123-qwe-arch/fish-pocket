@@ -1,6 +1,7 @@
 name: Build Fish Pocket 1.2.6 iOS 27 beta fix
 
-# Retry after GitHub hosted runner acquisition failure (run 51907885596).
+# Fallback to the available Intel macOS 26 runner with Xcode 26.6 after
+# GitHub hosted xcode-27 arm64 runner capacity failures (runs 51907885596, 51909924355).
 on:
   push:
     branches: [main]
@@ -15,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: xcode-27
+    runs-on: macos-26-intel
     timeout-minutes: 100
     steps:
       - name: Checkout Fish Pocket 1.2.6 source
