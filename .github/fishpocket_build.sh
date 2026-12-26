@@ -10,7 +10,7 @@ for x in /Applications/Xcode_27.2.app /Applications/Xcode_27.3.app /Applications
 done
 xcodebuild -version
 
-# Remove iOS 27-only SwiftUI APIs missing from iOS 27.0 beta 1.
+# Remove iOS 27-only SwiftUI APIs missing from iOS 27.0 beta 1 and ease Xcode 26 type-checking.
 python3 .github/patch_ios27.py
 ! grep -q 'toolbarMinimizationBehavior' app/DshIOS/Views/Theme.swift
 ! grep -q 'isDynamicIslandLimitedInWidth' app/LiveActivity/DshLiveActivity.swift
@@ -29,7 +29,8 @@ xcodebuild -project DshIOS.xcodeproj -scheme DshIOS -configuration Release \
   -derivedDataPath build/DerivedData -skipPackagePluginValidation \
   MARKETING_VERSION=1.2.6 CURRENT_PROJECT_VERSION=142 \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-  SWIFT_COMPILATION_MODE=singlefile DEBUG_INFORMATION_FORMAT=dwarf \
+  SWIFT_COMPILATION_MODE=singlefile SWIFT_ENABLE_BATCH_MODE=NO DEBUG_INFORMATION_FORMAT=dwarf \
+  OTHER_SWIFT_FLAGS='$(inherited) -Xfrontend -solver-expression-time-threshold=600' \
   build 2>&1 | tee build/build.log
 
 app_path="$(find build/DerivedData/Build/Products -maxdepth 2 -type d -name 'DshIOS.app' | head -1)"
