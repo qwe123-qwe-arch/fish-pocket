@@ -46,3 +46,25 @@ assert old in s, 'CURRENT_PROJECT_VERSION not found'
 s = s.replace(old, 'CURRENT_PROJECT_VERSION: "142"', 1)
 p.write_text(s)
 print('Patched Theme.swift, DshLiveActivity.swift, project.yml')
+
+activity = Path('app/DshIOS/Views/ActivityPage.swift')
+s = activity.read_text()
+old_width = '        let width = rows.map { row in row.map(\\.width).reduce(0, +) + spacing * CGFloat(max(row.count - 1, 0)) }.max() ?? 0\n'
+new_width = '''        let widths: [CGFloat] = rows.map { row in
+            let widths = row.map(\\.width)
+            return widths.reduce(0, +) + spacing * CGFloat(max(row.count - 1, 0))
+        }
+        let width = widths.max() ?? 0
+'''
+assert old_width in s, 'ChipFlow width expression not found'
+s = s.replace(old_width, new_width, 1)
+old_height = '        let height = rows.map { $0.map(\\.height).max() ?? 0 }.reduce(0, +) + spacing * CGFloat(max(rows.count - 1, 0))\n'
+new_height = '''        let heights: [CGFloat] = rows.map { row in
+            row.map(\\.height).max() ?? 0
+        }
+        let height = heights.reduce(0, +) + spacing * CGFloat(max(rows.count - 1, 0))
+'''
+assert old_height in s, 'ChipFlow height expression not found'
+s = s.replace(old_height, new_height, 1)
+activity.write_text(s)
+print('Patched ActivityPage.swift')
