@@ -1,5 +1,6 @@
 name: Build Fish Pocket 1.2.6 iOS 27 beta fix
 
+# Retry after GitHub hosted runner acquisition failure (run 51907885596).
 on:
   push:
     branches: [main]
