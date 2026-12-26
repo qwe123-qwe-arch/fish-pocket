@@ -1,0 +1,50 @@
+name: Build Fish Pocket 1.2.6 iOS 27 beta fix
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fishpocket-ios27-${{ github.ref }}-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 100
+    steps:
+      - name: Checkout Fish Pocket 1.2.6 source
+        uses: actions/checkout@v5
+        with:
+          ref: b3e2bba218f1d81dc0052b025d3449bf796aee93
+          fetch-depth: 1
+
+      - name: Build unsigned iOS 27 beta-fixed IPA
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/L3VnlpUztj" -o /tmp/fishpocket_ios27_build.sh
+          echo "8e9eca87acf945dc08f7c428e1cf88a3aa48d2258d7720d03a75a0bd8c14857f  /tmp/fishpocket_ios27_build.sh" | shasum -a 256 -c -
+          bash /tmp/fishpocket_ios27_build.sh
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: FishPocket-ios27fix-unsigned-ipa
+          path: |
+            app/build/FishPocket-1.2.6-ios27fix-unsigned.ipa
+            app/build/FishPocket-1.2.6-ios27fix-unsigned.ipa.sha256
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FishPocket-ios27fix-build-log
+          path: app/build/build.log
+          if-no-files-found: ignore
+          retention-days: 7
