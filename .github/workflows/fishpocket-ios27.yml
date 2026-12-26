@@ -25,8 +25,8 @@ jobs:
 
       - name: Checkout build scripts
         run: |
-          curl -fsSL --retry 5 --retry-delay 3 "https://raw.githubusercontent.com/qwe123-qwe-arch/fish-pocket/445ae5de63e4ebda051576e99e23a6d016f1d882/.github/fishpocket_build.sh" -o /tmp/fishpocket_build.sh
-          curl -fsSL --retry 5 --retry-delay 3 "https://raw.githubusercontent.com/qwe123-qwe-arch/fish-pocket/445ae5de63e4ebda051576e99e23a6d016f1d882/.github/patch_ios27.py" -o /tmp/patch_ios27.py
+          curl -fsSL --retry 5 --retry-delay 3 "https://raw.githubusercontent.com/qwe123-qwe-arch/fish-pocket/03d822c47e53f361232bd4f91a0bfbe6bb63313d/.github/fishpocket_build.sh" -o /tmp/fishpocket_build.sh
+          curl -fsSL --retry 5 --retry-delay 3 "https://raw.githubusercontent.com/qwe123-qwe-arch/fish-pocket/03d822c47e53f361232bd4f91a0bfbe6bb63313d/.github/patch_ios27.py" -o /tmp/patch_ios27.py
           mkdir -p .github
           cp /tmp/patch_ios27.py .github/patch_ios27.py
           cp /tmp/fishpocket_build.sh .github/fishpocket_build.sh
@@ -86,8 +86,8 @@ jobs:
 
       - name: Checkout build scripts
         run: |
-          curl -fsSL --retry 5 --retry-delay 3 "https://raw.githubusercontent.com/qwe123-qwe-arch/fish-pocket/445ae5de63e4ebda051576e99e23a6d016f1d882/.github/fishpocket_build.sh" -o /tmp/fishpocket_build.sh
-          curl -fsSL --retry 5 --retry-delay 3 "https://raw.githubusercontent.com/qwe123-qwe-arch/fish-pocket/445ae5de63e4ebda051576e99e23a6d016f1d882/.github/patch_ios27.py" -o /tmp/patch_ios27.py
+          curl -fsSL --retry 5 --retry-delay 3 "https://raw.githubusercontent.com/qwe123-qwe-arch/fish-pocket/03d822c47e53f361232bd4f91a0bfbe6bb63313d/.github/fishpocket_build.sh" -o /tmp/fishpocket_build.sh
+          curl -fsSL --retry 5 --retry-delay 3 "https://raw.githubusercontent.com/qwe123-qwe-arch/fish-pocket/03d822c47e53f361232bd4f91a0bfbe6bb63313d/.github/patch_ios27.py" -o /tmp/patch_ios27.py
           mkdir -p .github
           cp /tmp/patch_ios27.py .github/patch_ios27.py
           cp /tmp/fishpocket_build.sh .github/fishpocket_build.sh
